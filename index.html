@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#1f6f3a">
+<title>AbsenSawit</title>
+<style>
+:root{--g:#1f6f3a;--g2:#2e8b4f;--gl:#e8f3ec;--o:#d9820b;--ol:#fdf1dc;--r:#c0392b;--rl:#fbe9e7;--b:#2b6cb0;--bl:#e6f0fa;--p:#6b4fa3;--pl:#efe9f8;--t:#1d2b22;--m:#6b7a70;--line:#dfe8e2;--bg:#f4f8f5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t)}
+#app{max-width:520px;margin:0 auto;min-height:100vh}
+.hd{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.hd b{font-size:14px}.hd small{display:block;opacity:.85;font-size:11px}
+.ic{background:none;border:0;color:#fff;padding:6px;cursor:pointer}
+#main{padding:12px 12px 96px}
+h3{margin:0 0 8px;font-size:14px;color:var(--g)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.err{background:var(--rl);border-color:#f0c4be;color:var(--r)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.m{color:var(--m);font-size:12px}.center{text-align:center}.pad{padding:24px 0}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.btn-g{background:var(--g);color:#fff}.btn-o{background:var(--o);color:#fff}.btn-r{background:var(--r);color:#fff}
+.btn-line{background:#fff;color:var(--g);border:1px solid var(--g)}.btn-line.r{color:var(--r);border-color:var(--r)}
+.btn.sm{padding:6px 10px;font-size:12px;width:auto}
+.btn.big{padding:16px;font-size:15px;margin-top:8px}
+.btn:disabled{opacity:.5}
+label{display:block;font-size:12px;color:var(--m);margin:8px 0 3px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;background:#fff;color:var(--t)}
+textarea{min-height:70px;resize:vertical}
+.badge{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;background:var(--gl);color:var(--g)}
+.b-o{background:var(--ol);color:var(--o)}.b-r{background:var(--rl);color:var(--r)}.b-b{background:var(--bl);color:var(--b)}.b-p{background:var(--pl);color:var(--p)}.b-x{background:#eceeed;color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.st b{display:block;font-size:20px;color:var(--g)}.st span{font-size:11px;color:var(--m)}
+.hero{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-radius:14px;padding:16px;margin-bottom:10px}
+.hero .jam{font-size:32px;font-weight:700;letter-spacing:1px}
+.hero small{opacity:.9}
+.th{width:54px;height:54px;border-radius:9px;object-fit:cover;border:1px solid var(--line);cursor:pointer}
+.pv{width:100%;border-radius:12px;display:block}
+.vid{background:#000;border-radius:12px;overflow:hidden}
+.vid video{width:100%;display:block;transform:scaleX(-1)}
+#nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;transition:transform .25s}
+#nav.hide{transform:translateY(110%)}
+.nb{flex:1;background:none;border:0;padding:8px 2px 6px;color:var(--m);font:inherit;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.nb.on{color:var(--g);font-weight:700}
+#navHandle{position:fixed;bottom:0;left:50%;width:70px;height:16px;margin-left:-35px;z-index:25}
+#navHandle:after{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line);margin:8px auto 0}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px;position:relative}
+.sheet .x{position:absolute;right:10px;top:6px;background:none;border:0;font-size:24px;color:var(--m);cursor:pointer}
+.steps{display:flex;gap:6px;margin:6px 0 10px}
+.steps span{flex:1;text-align:center;font-size:11px;padding:4px;border-radius:8px;background:#eceeed;color:var(--m)}
+.steps span.on{background:var(--g);color:#fff}.steps span.ok{background:var(--gl);color:var(--g)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:11px;color:var(--m)}
+.cal span{padding:7px 0;border-radius:8px;background:#f1f4f2;font-size:12px}
+.k-h{background:var(--g)!important;color:#fff}.k-t{background:var(--o)!important;color:#fff}.k-i{background:var(--b)!important;color:#fff}
+.k-s{background:var(--p)!important;color:#fff}.k-a{background:var(--r)!important;color:#fff}.k-w{background:#fff!important;border:1.5px dashed var(--m)}.k-x{background:#555!important;color:#fff}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11px;color:var(--m)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:12px;z-index:90;display:none;max-width:90%;text-align:center}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:20px;background:linear-gradient(160deg,var(--g),var(--g2) 55%,var(--gl) 55%)}
+.login .logo{color:#fff;text-align:center;margin-bottom:18px}
+.login .logo b{font-size:24px;display:block}
+#qrOut{display:flex;justify-content:center;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+@media print{.hd,#nav,#navHandle,.noprint{display:none!important}body{background:#fff}#main{padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== KONFIGURASI FIREBASE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyD4KARxszD7_NpbK57rrc5UibXrdS4eD6w",
+  authDomain: "absensawit.firebaseapp.com",
+  projectId: "absensawit",
+  storageBucket: "absensawit.firebasestorage.app",
+  messagingSenderId: "854726662522",
+  appId: "1:854726662522:web:2d316bca477e275a2fdec3",
+  measurementId: "G-LTY5KS25Y6"
+};
+function tampilPesan(judul, isi) {
+  document.getElementById('app').innerHTML = '<div style="padding:16px;font:14px/1.5 system-ui,sans-serif"><div style="background:#fbe9e7;border:1px solid #f0c4be;color:#c0392b;border-radius:12px;padding:14px"><b>' + judul + '</b><br>' + isi + '</div></div>';
+}
+window.addEventListener('error', function (ev) {
+  var a = document.getElementById('app');
+  if (a && !a.innerHTML.trim()) tampilPesan('Terjadi kesalahan', String(ev.message || '').replace(/</g, '&lt;'));
+});
+if (!/^https?:$/.test(location.protocol)) {
+  tampilPesan('Buka lewat link HTTPS', 'Aplikasi ini tidak bisa dijalankan langsung dari file di HP. Unggah file ke hosting (misalnya GitHub Pages atau Netlify), lalu buka link https:// yang diberikan.');
+  throw new Error('Dibuka bukan lewat http/https');
+}
+if (typeof firebase === 'undefined') {
+  tampilPesan('Gagal memuat Firebase', 'Periksa koneksi internet lalu muat ulang halaman.');
+  throw new Error('Firebase tidak termuat');
+}
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let secondary = null;
+
+/* ===== UTIL ===== */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const tglStr = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const jamStr = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function tglIndo(str) { const p = str.split('-').map(Number); const dt = new Date(p[0], p[1] - 1, p[2]); return HARI[dt.getDay()] + ', ' + p[2] + ' ' + BULAN[p[1] - 1] + ' ' + p[0]; }
+function bulanIndo(b) { const p = b.split('-').map(Number); return BULAN[p[1] - 1] + ' ' + p[0]; }
+function geserBulan(b, n) { const p = b.split('-').map(Number); const d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+const reguKey = r => String(r || '').replace(/[^A-Za-z0-9]/g, '_');
+const main = () => $('#main');
+const loading = () => '<div class="center m pad">Memuat…</div>';
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
+function errBox(e) {
+  const izin = String((e && e.code) || '').indexOf('permission') >= 0;
+  return '<div class="card err"><b>Terjadi kesalahan</b><br>' + (izin ? 'Akses ditolak oleh aturan Firestore. Pastikan Rules sudah dipublikasikan dan akun Anda terdaftar di koleksi karyawan.' : esc((e && e.message) || e)) + '</div>';
+}
+
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  hist: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.7"/>',
+  qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'
+};
+const ico = (n, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>';
+
+/* ===== STATE ===== */
+const S = { user: null, prof: null, tab: null, settings: { jamMasuk: '07:00' }, lokasi: [], timers: [], stream: null, scanner: null, rBulan: null, vTgl: null, mBulan: null, kary: [] };
+const PERAN = { pekerja: 'Pekerja', mandor: 'Mandor', admin: 'Admin/HRD' };
+const NAV = {
+  pekerja: [['beranda', 'Beranda', 'home'], ['riwayat', 'Riwayat', 'hist'], ['izin', 'Izin/Sakit', 'file']],
+  mandor: [['verif', 'Verifikasi', 'check'], ['qr', 'QR Hari Ini', 'qr'], ['rekap', 'Rekap Regu', 'table']],
+  admin: [['dash', 'Dashboard', 'chart'], ['rekap', 'Rekap', 'table'], ['kary', 'Karyawan', 'users'], ['lok', 'Lokasi', 'pin'], ['set', 'Atur', 'gear']]
+};
+const clearTimers = () => { S.timers.forEach(clearInterval); S.timers = []; };
+function stopMedia() {
+  if (S.stream) { S.stream.getTracks().forEach(t => t.stop()); S.stream = null; }
+  if (S.scanner) { const sc = S.scanner; S.scanner = null; try { sc.stop().then(() => { try { sc.clear(); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+}
+function badgeHadir(s) { const m = { Hadir: '', Terlambat: 'b-o', Izin: 'b-b', Sakit: 'b-p', Alpa: 'b-r' }; return '<span class="badge ' + (m[s] || 'b-x') + '">' + esc(s) + '</span>'; }
+function badgeVerif(s) {
+  if (s === 'disetujui') return '<span class="badge">Disetujui mandor</span>';
+  if (s === 'ditolak') return '<span class="badge b-r">Ditolak</span>';
+  return '<span class="badge b-x">Menunggu verifikasi</span>';
+}
+function kelasKal(a) {
+  if (a.status === 'ditolak') return 'k-x';
+  if (a.status === 'menunggu') return 'k-w';
+  return { Hadir: 'k-h', Terlambat: 'k-t', Izin: 'k-i', Sakit: 'k-s', Alpa: 'k-a' }[a.statusKehadiran] || '';
+}
+
+/* ===== MODAL ===== */
+function openModal(html) {
+  closeModal();
+  const d = document.createElement('div'); d.className = 'ov'; d.id = 'ov';
+  d.innerHTML = '<div class="sheet"><button class="x" onclick="closeModal()">×</button>' + html + '</div>';
+  document.body.appendChild(d); return d;
+}
+function closeModal() { stopMedia(); const d = $('#ov'); if (d) d.remove(); }
+function lihatFoto(src) { openModal('<img class="pv" src="' + esc(src) + '">'); }
+function askForm(title, fieldsHtml, okText) {
+  return new Promise(res => {
+    openModal('<h3>' + esc(title) + '</h3>' + fieldsHtml + '<div class="row2"><button class="btn btn-line" id="fBatal">Batal</button><button class="btn btn-g" id="fOk">' + esc(okText || 'Simpan') + '</button></div>');
+    $('#fBatal').onclick = () => { closeModal(); res(null); };
+    $('#fOk').onclick = () => { const o = {}; document.querySelectorAll('#ov [data-f]').forEach(e => o[e.dataset.f] = e.value.trim()); closeModal(); res(o); };
+  });
+}
+
+/* ===== FOTO ===== */
+function kompres(src, maxW, q) {
+  const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+  const k = Math.min(1, (maxW || 360) / w);
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q || 0.55);
+}
+function fileKeFoto(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const u = URL.createObjectURL(file);
+    img.onload = () => { const d = kompres(img, 640, 0.6); URL.revokeObjectURL(u); res(d); };
+    img.onerror = () => rej(new Error('Foto tidak bisa dibaca'));
+    img.src = u;
+  });
+}
+
+/* ===== GPS ===== */
+const getPos = () => new Promise((res, rej) => {
+  if (!navigator.geolocation) return rej({ message: 'GPS tidak didukung perangkat ini' });
+  navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+function jarakM(a, b, c, d) {
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const dLat = rad(c - a), dLng = rad(d - b);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/* ===== AUTH ===== */
+auth.onAuthStateChanged(async u => {
+  S.user = u; S.prof = null; clearTimers(); closeModal();
+  if (!u) { renderLogin(); return; }
+  $('#app').innerHTML = loading();
+  try {
+    const d = await db.collection('karyawan').doc(u.uid).get();
+    if (!d.exists) { renderNoProfile(); return; }
+    S.prof = Object.assign({ id: d.id }, d.data());
+    await loadRef();
+    renderApp();
+  } catch (e) { $('#app').innerHTML = '<div style="padding:16px">' + errBox(e) + '<button class="btn btn-line" onclick="keluar()">Keluar</button></div>'; }
+});
+async function loadRef() {
+  try { const s = await db.collection('pengaturan').doc('umum').get(); if (s.exists) S.settings = Object.assign({ jamMasuk: '07:00' }, s.data()); } catch (e) {}
+  const l = await db.collection('lokasi').get();
+  S.lokasi = l.docs.map(x => Object.assign({ id: x.id }, x.data()));
+}
+function keluar() { auth.signOut(); }
+function renderLogin() {
+  $('#app').innerHTML = '<div class="login"><div class="logo"><b>AbsenSawit</b>Kehadiran Pekerja Perkebunan</div><div class="card"><h3>Masuk</h3><label>ID Karyawan</label><input id="lid" autocapitalize="none" autocomplete="username" placeholder="contoh: sw001"><label>PIN</label><input id="lpin" type="password" autocomplete="current-password" placeholder="PIN Anda"><div id="lerr" class="m" style="color:var(--r);margin-top:8px"></div><button class="btn btn-g" style="margin-top:10px" id="lbtn" onclick="doLogin()">Masuk</button><p class="m center">Lupa PIN? Hubungi admin.</p></div></div>';
+  $('#lpin').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+}
+async function doLogin() {
+  const id = $('#lid').value.trim().toLowerCase(), pin = $('#lpin').value;
+  if (!id || !pin) { $('#lerr').textContent = 'Isi ID karyawan dan PIN.'; return; }
+  const email = id.indexOf('@') >= 0 ? id : id + '@absensawit.com';
+  $('#lbtn').disabled = true; $('#lerr').textContent = '';
+  try { await auth.signInWithEmailAndPassword(email, pin); }
+  catch (e) {
+    $('#lbtn').disabled = false;
+    const c = e.code || '';
+    $('#lerr').textContent = (c.indexOf('invalid') >= 0 || c.indexOf('wrong') >= 0 || c.indexOf('user-not-found') >= 0) ? 'ID atau PIN salah.' : (c.indexOf('network') >= 0 ? 'Tidak ada koneksi internet.' : 'Gagal masuk: ' + (e.message || c));
+  }
+}
+function renderNoProfile() {
+  $('#app').innerHTML = '<div style="padding:16px"><div class="card"><h3>Akun belum terdaftar</h3><p>Akun Anda belum terdaftar sebagai karyawan. Berikan kode di bawah ini kepada admin.</p><input readonly value="' + esc(S.user.uid) + '" onclick="this.select()"><button class="btn btn-line" style="margin-top:10px" onclick="keluar()">Keluar</button></div></div>';
+}
+
+/* ===== KERANGKA APLIKASI ===== */
+function renderApp() {
+  const p = S.prof, nav = NAV[p.peran] || NAV.pekerja;
+  $('#app').innerHTML = '<div class="hd"><div><b>AbsenSawit</b><small>' + esc(p.nama) + ' · ' + esc(PERAN[p.peran] || p.peran) + (p.regu ? ' · ' + esc(p.regu) : '') + '</small></div><button class="ic" onclick="keluar()" title="Keluar">' + ico('out') + '</button></div><div id="main"></div><div id="navHandle" onclick="showNav()"></div><nav id="nav">' +
+    nav.map(n => '<button class="nb" data-t="' + n[0] + '" onclick="go(\'' + n[0] + '\')">' + ico(n[2], 20) + n[1] + '</button>').join('') + '</nav>';
+  go(nav[0][0]);
+}
+function go(t) {
+  S.tab = t; clearTimers(); stopMedia();
+  document.querySelectorAll('.nb').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  window.scrollTo(0, 0); showNav();
+  (V[t] || function () {})();
+}
+function showNav() { const n = $('#nav'); if (n) n.classList.remove('hide'); }
+let lastY = 0;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY, n = $('#nav'); if (!n) return;
+  if (y > lastY + 8 && y > 60) n.classList.add('hide'); else if (y < lastY - 8) n.classList.remove('hide');
+  lastY = y;
+}, { passive: true });
+
+/* ===== PEKERJA: BERANDA ===== */
+async function vBeranda() {
+  const m = main(); m.innerHTML = loading();
+  try {
+    if (!S.prof.regu) { m.innerHTML = '<div class="card err">Regu Anda belum diatur. Hubungi admin.</div>'; return; }
+    const tgl = tglStr();
+    const s = await db.collection('absensi').doc(S.prof.id + '_' + tgl).get();
+    const a = s.exists ? s.data() : null;
+    let btn = '';
+    if (!a) btn = '<button class="btn btn-g big" onclick="openAbsen(\'masuk\')">' + ico('pin') + ' Absen Masuk</button>';
+    else if (a.tipe === 'hadir' && a.masuk && !a.pulang && a.status !== 'ditolak') btn = '<button class="btn btn-o big" onclick="openAbsen(\'pulang\')">' + ico('out') + ' Absen Pulang</button>';
+    let info = '<p class="m">Anda belum absen hari ini.</p>';
+    if (a) {
+      info = '<div class="row"><span>' + badgeHadir(a.statusKehadiran) + '</span><span>' + badgeVerif(a.status) + '</span></div>';
+      if (a.tipe === 'izin') info += '<p>Pengajuan ' + esc(a.statusKehadiran) + ': ' + esc(a.alasan) + '</p>';
+      else if (a.tipe === 'manual') info += '<p class="m">Dicatat manual oleh mandor' + (a.alasan ? ': ' + esc(a.alasan) : '') + '</p>';
+      else {
+        info += '<div class="row2"><div><div class="m">Masuk</div><b>' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + '</b></div><div><div class="m">Pulang</div><b>' + (a.pulang ? jamStr(a.pulang.waktu) : '-') + '</b></div></div>';
+        if (a.masuk) info += '<p class="m">' + esc(a.masuk.lokasiNama) + ' · ' + a.masuk.jarak + ' m dari titik</p>';
+      }
+      if (a.status === 'ditolak') info += '<p style="color:var(--r)">Alasan ditolak: ' + esc(a.alasanTolak || '-') + '. Hubungi mandor Anda.</p>';
+    }
+    m.innerHTML = '<div class="hero"><small>' + esc(S.prof.nama) + '</small><div class="jam" id="jam"></div><small id="tgl"></small></div><div class="card"><h3>Status Hari Ini</h3>' + info + btn + '</div><div class="card m">Jam masuk: ' + esc(S.settings.jamMasuk) + '. Absen butuh 3 verifikasi: lokasi GPS, scan QR dari mandor, dan foto selfie. Data baru dihitung setelah disetujui mandor.</div>';
+    const tick = () => { const d = new Date(); const j = $('#jam'); if (!j) return; j.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); $('#tgl').textContent = tglIndo(tglStr(d)); };
+    tick(); S.timers.push(setInterval(tick, 1000));
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+
+/* ===== PEKERJA: PROSES ABSEN ===== */
+const setBody = h => { const b = document.getElementById('stepBody'); if (!b) throw new Error('closed'); b.innerHTML = h; };
+function setStep(n) {
+  const el = document.getElementById('steps'); if (!el) throw new Error('closed');
+  el.innerHTML = ['1 GPS', '2 QR', '3 Selfie'].map((t, i) => '<span class="' + (i + 1 < n ? 'ok' : (i + 1 === n ? 'on' : '')) + '">' + t + '</span>').join('');
+}
+function retryBox(msg) {
+  return new Promise(res => {
+    setBody('<p style="color:var(--r)">' + esc(msg) + '</p><div class="row2"><button class="btn btn-line" id="rb">Batal</button><button class="btn btn-g" id="rc">Coba lagi</button></div>');
+    document.getElementById('rb').onclick = () => { closeModal(); res(false); };
+    document.getElementById('rc').onclick = () => res(true);
+  });
+}
+async function openAbsen(jenis) {
+  openModal('<h3>Absen ' + (jenis === 'masuk' ? 'Masuk' : 'Pulang') + '</h3><div class="steps" id="steps"></div><div id="stepBody"></div>');
+  const c = { jenis: jenis };
+  try {
+    if (!S.lokasi.length) { await retryBox('Lokasi kerja belum diatur oleh admin.'); return; }
+    if (!(await stepGPS(c))) return;
+    if (!(await stepQR(c))) return;
+    if (!(await stepSelfie(c))) return;
+    setBody('<div class="center m pad">Menyimpan absen…</div>');
+    await simpanAbsen(c);
+    closeModal(); toast('Absen tersimpan. Menunggu verifikasi mandor.'); go('beranda');
+  } catch (e) {
+    if (e && e.message === 'closed') return;
+    try { await retryBox('Gagal menyimpan: ' + (e.message || e)); } catch (x) {}
+  }
+}
+async function stepGPS(c) {
+  for (;;) {
+    setStep(1); setBody('<div class="center m pad">Mencari lokasi GPS…<br>Pastikan GPS aktif dan izinkan akses lokasi.</div>');
+    let pos;
+    try { pos = await getPos(); }
+    catch (e) { if (!(await retryBox('Lokasi gagal didapat: ' + (e.code === 1 ? 'izin lokasi ditolak.' : (e.message || 'coba lagi.'))))) return false; continue; }
+    let near = null;
+    S.lokasi.forEach(l => { const d = jarakM(pos.coords.latitude, pos.coords.longitude, l.lat, l.lng); if (!near || d < near.d) near = { l: l, d: d }; });
+    if (near.d > near.l.radius) { if (!(await retryBox('Anda berada ' + Math.round(near.d) + ' m dari ' + near.l.nama + ' (batas ' + near.l.radius + ' m). Pindah ke lokasi kerja lalu coba lagi.'))) return false; continue; }
+    c.lat = pos.coords.latitude; c.lng = pos.coords.longitude; c.lokasi = near.l; c.jarak = Math.round(near.d); c.akurasi = Math.round(pos.coords.accuracy);
+    return true;
+  }
+}
+async function cekQR(txt, c) {
+  const p = String(txt).split('|');
+  if (p.length !== 3 || p[0] !== 'ABSEN') return 'QR tidak dikenali. Gunakan QR dari mandor.';
+  if (p[1] !== S.prof.regu) return 'QR ini bukan untuk regu Anda.';
+  let q;
+  try { q = await db.collection('qr_aktif').doc('qr_' + reguKey(p[1])).get(); } catch (e) { return 'Gagal memeriksa QR: ' + (e.message || e); }
+  if (!q.exists) return 'QR belum aktif. Minta mandor membuka menu QR Hari Ini.';
+  const d = q.data();
+  if (d.code !== p[2]) return 'QR sudah berganti. Scan ulang dari layar mandor.';
+  if (d.expires < Date.now()) return 'QR kedaluwarsa. Minta mandor membuka ulang menu QR.';
+  if (d.lokasiId && d.lokasiId !== c.lokasi.id) return 'QR berasal dari lokasi lain, bukan ' + c.lokasi.nama + '.';
+  return true;
+}
+async function stepQR(c) {
+  for (;;) {
+    setStep(2);
+    setBody('<div id="qrbox" style="width:100%"></div><p class="m center">Arahkan kamera ke QR di layar HP mandor</p><button class="btn btn-line" id="qrx">Batal</button>');
+    document.getElementById('qrx').onclick = () => closeModal();
+    const hasil = await new Promise(res => {
+      let selesai = false;
+      const sc = new Html5Qrcode('qrbox'); S.scanner = sc;
+      sc.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 220, height: 220 } }, async txt => {
+        if (selesai) return; selesai = true;
+        try { await sc.stop(); sc.clear(); } catch (e) {}
+        S.scanner = null;
+        res(await cekQR(txt, c));
+      }, () => {}).catch(() => { if (!selesai) { selesai = true; S.scanner = null; res('Kamera belakang tidak bisa dibuka. Izinkan akses kamera dan pastikan halaman dibuka lewat HTTPS.'); } });
+    });
+    if (hasil === true) return true;
+    if (!document.getElementById('stepBody')) return false;
+    if (!(await retryBox(hasil))) return false;
+  }
+}
+async function stepSelfie(c) {
+  for (;;) {
+    setStep(3);
+    setBody('<div class="vid"><video id="vd" autoplay playsinline muted></video></div><p class="m center">Posisikan wajah di depan kamera</p><button class="btn btn-g" id="snap">Ambil Foto</button>');
+    try { S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false }); }
+    catch (e) { if (!(await retryBox('Kamera depan tidak bisa dibuka. Izinkan akses kamera di browser.'))) return false; continue; }
+    const v = document.getElementById('vd'); v.srcObject = S.stream;
+    await new Promise(r => { document.getElementById('snap').onclick = () => { if (v.videoWidth) r(); else toast('Kamera belum siap'); }; });
+    const data = kompres(v, 360, 0.55); stopMedia();
+    setBody('<img class="pv" src="' + data + '"><div class="row2"><button class="btn btn-line" id="ulang">Ulangi</button><button class="btn btn-g" id="kirim">Kirim Absen</button></div>');
+    const ok = await new Promise(r => { document.getElementById('ulang').onclick = () => r(false); document.getElementById('kirim').onclick = () => r(true); });
+    if (ok) { c.foto = data; return true; }
+  }
+}
+async function simpanAbsen(c) {
+  const now = Date.now(), tgl = tglStr(), p = S.prof;
+  const ref = db.collection('absensi').doc(p.id + '_' + tgl);
+  const rec = { waktu: now, lat: c.lat, lng: c.lng, jarak: c.jarak, akurasi: c.akurasi, lokasiId: c.lokasi.id, lokasiNama: c.lokasi.nama, foto: c.foto };
+  if (c.jenis === 'masuk') {
+    if ((await ref.get()).exists) throw new Error('Absen hari ini sudah ada.');
+    const hm = String(S.settings.jamMasuk || '07:00').split(':').map(Number);
+    const d = new Date(now); rec.terlambat = (d.getHours() * 60 + d.getMinutes()) > (hm[0] * 60 + (hm[1] || 0));
+    await ref.set({ uid: p.id, nama: p.nama, regu: p.regu, divisi: p.divisi || '', tanggal: tgl, bulan: tgl.slice(0, 7), tipe: 'hadir', masuk: rec, status: 'menunggu', statusKehadiran: rec.terlambat ? 'Terlambat' : 'Hadir', dibuat: firebase.firestore.FieldValue.serverTimestamp() });
+  } else {
+    await ref.update({ pulang: rec });
+  }
+}
+
+/* ===== PEKERJA: RIWAYAT ===== */
+function kalender(bulan, map) {
+  const p = bulan.split('-').map(Number), first = new Date(p[0], p[1] - 1, 1).getDay(), n = new Date(p[0], p[1], 0).getDate();
+  let h = '<div class="cal">' + ['M', 'S', 'S', 'R', 'K', 'J', 'S'].map(x => '<b>' + x + '</b>').join('');
+  for (let i = 0; i < first; i++) h += '<i></i>';
+  for (let d = 1; d <= n; d++) { const a = map[bulan + '-' + pad(d)]; h += '<span class="' + (a ? kelasKal(a) : '') + '">' + d + '</span>'; }
+  return h + '</div><div class="leg"><span><i style="background:var(--g)"></i>Hadir</span><span><i style="background:var(--o)"></i>Terlambat</span><span><i style="background:var(--b)"></i>Izin</span><span><i style="background:var(--p)"></i>Sakit</span><span><i style="background:var(--r)"></i>Alpa</span><span><i style="border:1.5px dashed var(--m)"></i>Menunggu</span><span><i style="background:#555"></i>Ditolak</span></div>';
+}
+async function vRiwayat() {
+  S.rBulan = S.rBulan || tglStr().slice(0, 7);
+  const m = main(); m.innerHTML = loading();
+  try {
+    const s = await db.collection('absensi').where('uid', '==', S.prof.id).where('bulan', '==', S.rBulan).get();
+    const map = {}, list = [];
+    s.forEach(d => { const a = d.data(); map[a.tanggal] = a; list.push(a); });
+    list.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    m.innerHTML = '<div class="row" style="margin-bottom:8px"><button class="btn btn-line sm" onclick="S.rBulan=geserBulan(S.rBulan,-1);vRiwayat()">‹</button><b>' + bulanIndo(S.rBulan) + '</b><button class="btn btn-line sm" onclick="S.rBulan=geserBulan(S.rBulan,1);vRiwayat()">›</button></div><div class="card">' + kalender(S.rBulan, map) + '</div>' +
+      (list.length ? list.map(a => '<div class="card"><div class="row"><b>' + tglIndo(a.tanggal) + '</b>' + badgeHadir(a.statusKehadiran) + '</div><div class="row" style="margin-top:4px"><span class="m">' + (a.tipe === 'hadir' ? 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) : '-') : esc(a.alasan || '')) + '</span>' + badgeVerif(a.status) + '</div>' + (a.status === 'ditolak' ? '<div style="color:var(--r);margin-top:4px">Ditolak: ' + esc(a.alasanTolak || '-') + '</div>' : '') + '</div>').join('') : '<div class="card m center">Belum ada data bulan ini.</div>');
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+
+/* ===== PEKERJA: IZIN/SAKIT ===== */
+function vIzin() {
+  main().innerHTML = '<div class="card"><h3>Ajukan Izin / Sakit</h3><label>Jenis</label><select id="zj"><option>Izin</option><option>Sakit</option></select><label>Tanggal</label><input type="date" id="zt" value="' + tglStr() + '" min="' + tglStr() + '"><label>Alasan</label><textarea id="za" placeholder="Tulis alasan singkat"></textarea><label>Lampiran foto (opsional, mis. surat dokter)</label><input type="file" id="zf" accept="image/*"><button class="btn btn-g" style="margin-top:12px" id="zb" onclick="kirimIzin()">Kirim Pengajuan</button><p class="m">Pengajuan akan diperiksa mandor Anda.</p></div>';
+}
+async function kirimIzin() {
+  const jenis = $('#zj').value, tgl = $('#zt').value, alasan = $('#za').value.trim(), f = $('#zf').files[0];
+  if (!tgl || !alasan) { toast('Isi tanggal dan alasan.'); return; }
+  if (!S.prof.regu) { toast('Regu belum diatur admin.'); return; }
+  $('#zb').disabled = true;
+  try {
+    const ref = db.collection('absensi').doc(S.prof.id + '_' + tgl);
+    if ((await ref.get()).exists) { toast('Sudah ada data kehadiran pada tanggal itu.'); $('#zb').disabled = false; return; }
+    const lampiran = f ? await fileKeFoto(f) : '';
+    const p = S.prof;
+    await ref.set({ uid: p.id, nama: p.nama, regu: p.regu, divisi: p.divisi || '', tanggal: tgl, bulan: tgl.slice(0, 7), tipe: 'izin', statusKehadiran: jenis, alasan: alasan, lampiran: lampiran, status: 'menunggu', dibuat: firebase.firestore.FieldValue.serverTimestamp() });
+    toast('Pengajuan terkirim.'); go('riwayat');
+  } catch (e) { toast('Gagal: ' + (e.message || e)); $('#zb').disabled = false; }
+}
+
+/* ===== MANDOR: VERIFIKASI ===== */
+async function vVerif() {
+  S.vTgl = S.vTgl || tglStr();
+  const m = main(); m.innerHTML = loading();
+  try {
+    if (!S.prof.regu) { m.innerHTML = '<div class="card err">Regu Anda belum diatur. Hubungi admin.</div>'; return; }
+    const r = await Promise.all([
+      db.collection('karyawan').where('regu', '==', S.prof.regu).where('peran', '==', 'pekerja').get(),
+      db.collection('absensi').where('tanggal', '==', S.vTgl).where('regu', '==', S.prof.regu).get()
+    ]);
+    const amap = {}; r[1].forEach(d => { amap[d.data().uid] = Object.assign({ _id: d.id }, d.data()); });
+    const ws = r[0].docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => a.nama.localeCompare(b.nama));
+    S.vWs = ws; S.vA = amap;
+    const tunggu = Object.keys(amap).filter(k => amap[k].status === 'menunggu').length;
+    const belum = ws.filter(w => !amap[w.uid]).length;
+    let h = '<div class="card"><label style="margin-top:0">Tanggal</label><input type="date" value="' + S.vTgl + '" onchange="S.vTgl=this.value||tglStr();vVerif()"></div>';
+    h += '<div class="grid"><div class="st"><b>' + ws.length + '</b><span>Anggota</span></div><div class="st"><b style="color:' + (tunggu ? 'var(--o)' : 'var(--g)') + '">' + tunggu + '</b><span>Menunggu</span></div><div class="st"><b style="color:' + (belum ? 'var(--r)' : 'var(--g)') + '">' + belum + '</b><span>Belum absen</span></div></div>';
+    if (tunggu && S.vTgl === tglStr()) h += '<div class="card" style="background:var(--ol);border-color:#efd39b">Masih ada ' + tunggu + ' absen yang belum diverifikasi. Selesaikan sebelum akhir hari.</div>';
+    if (!ws.length) h += '<div class="card m center">Belum ada pekerja di regu ini.</div>';
+    ws.forEach(w => {
+      const a = amap[w.uid];
+      h += '<div class="card"><div class="row"><div><b>' + esc(w.nama) + '</b><div class="m">' + esc(w.idKaryawan || '') + '</div></div><div>' + (a ? badgeHadir(a.statusKehadiran) : '<span class="badge b-x">Belum absen</span>') + '</div></div>';
+      if (a) {
+        h += '<div class="row" style="margin-top:8px;align-items:flex-start"><div class="m">';
+        if (a.tipe === 'hadir') {
+          h += 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) : '-') + '<br>' + esc(a.masuk ? a.masuk.lokasiNama : '') + ' · ' + (a.masuk ? a.masuk.jarak : '-') + ' m';
+        } else h += esc(a.alasan || '') + (a.tipe === 'manual' ? ' (manual)' : '');
+        h += '</div><div style="display:flex;gap:6px">';
+        if (a.masuk && a.masuk.foto) h += '<img class="th" src="' + esc(a.masuk.foto) + '" onclick="lihatFoto(this.src)">';
+        if (a.pulang && a.pulang.foto) h += '<img class="th" src="' + esc(a.pulang.foto) + '" onclick="lihatFoto(this.src)">';
+        if (a.lampiran) h += '<img class="th" src="' + esc(a.lampiran) + '" onclick="lihatFoto(this.src)">';
+        h += '</div></div><div style="margin-top:6px">' + badgeVerif(a.status) + (a.status === 'ditolak' ? ' <span class="m">' + esc(a.alasanTolak || '') + '</span>' : '') + '</div>';
+        if (a.status === 'menunggu') h += '<div class="row3"><button class="btn btn-g sm" onclick="setuju(\'' + a._id + '\')">Setujui</button><button class="btn btn-line r sm" onclick="tolak(\'' + a._id + '\')">Tolak</button><button class="btn btn-line sm" onclick="ubah(\'' + a._id + '\')">Ubah</button></div>';
+        else h += '<div style="margin-top:8px"><button class="btn btn-line sm" onclick="ubah(\'' + a._id + '\')">Ubah status</button></div>';
+      } else h += '<div style="margin-top:8px"><button class="btn btn-line sm" onclick="tandai(\'' + w.uid + '\')">Tandai manual</button></div>';
+      h += '</div>';
+    });
+    m.innerHTML = h;
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+const verifData = () => ({ verifOleh: S.prof.id, verifNama: S.prof.nama, verifWaktu: Date.now() });
+async function setuju(id) {
+  try { await db.collection('absensi').doc(id).update(Object.assign({ status: 'disetujui' }, verifData())); toast('Disetujui.'); vVerif(); }
+  catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+async function tolak(id) {
+  const o = await askForm('Tolak absen', '<label>Alasan penolakan (wajib)</label><textarea data-f="alasan"></textarea>', 'Tolak');
+  if (!o) return; if (!o.alasan) { toast('Alasan wajib diisi.'); return; }
+  try { await db.collection('absensi').doc(id).update(Object.assign({ status: 'ditolak', alasanTolak: o.alasan }, verifData())); toast('Ditolak.'); vVerif(); }
+  catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+async function ubah(id) {
+  const o = await askForm('Ubah status kehadiran', '<label>Status</label><select data-f="st"><option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select><label>Catatan (wajib)</label><textarea data-f="cat"></textarea>');
+  if (!o) return; if (!o.cat) { toast('Catatan wajib diisi.'); return; }
+  try { await db.collection('absensi').doc(id).update(Object.assign({ statusKehadiran: o.st, status: 'disetujui', catatanMandor: o.cat }, verifData())); toast('Status diubah.'); vVerif(); }
+  catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+async function tandai(uid) {
+  const w = S.vWs.find(x => x.uid === uid); if (!w) return;
+  const o = await askForm('Tandai ' + w.nama, '<label>Status</label><select data-f="st"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select><label>Alasan (wajib)</label><textarea data-f="alasan" placeholder="mis. HP rusak, tidak masuk tanpa kabar"></textarea>');
+  if (!o) return; if (!o.alasan) { toast('Alasan wajib diisi.'); return; }
+  try {
+    await db.collection('absensi').doc(uid + '_' + S.vTgl).set(Object.assign({ uid: uid, nama: w.nama, regu: w.regu, divisi: w.divisi || '', tanggal: S.vTgl, bulan: S.vTgl.slice(0, 7), tipe: 'manual', statusKehadiran: o.st, alasan: o.alasan, status: 'disetujui', manual: true, dibuat: firebase.firestore.FieldValue.serverTimestamp() }, verifData()));
+    toast('Tersimpan.'); vVerif();
+  } catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+
+/* ===== MANDOR: QR DINAMIS ===== */
+function kodeAcak() { return Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => (b % 36).toString(36)).join(''); }
+function vQR() {
+  const m = main();
+  if (!S.prof.regu) { m.innerHTML = '<div class="card err">Regu Anda belum diatur. Hubungi admin.</div>'; return; }
+  if (!S.lokasi.length) { m.innerHTML = '<div class="card err">Lokasi kerja belum diatur oleh admin.</div>'; return; }
+  m.innerHTML = '<div class="card"><h3>QR Hari Ini</h3><label style="margin-top:0">Lokasi kerja</label><select id="ql">' + S.lokasi.map(l => '<option value="' + l.id + '">' + esc(l.nama) + '</option>').join('') + '</select><button class="btn btn-g" style="margin-top:10px" id="qs" onclick="mulaiQR()">Tampilkan QR</button></div><div id="qarea"></div>';
+}
+async function mulaiQR() {
+  const lokasiId = $('#ql').value; $('#qs').disabled = true;
+  const regu = S.prof.regu;
+  const area = $('#qarea');
+  area.innerHTML = '<div class="card center"><div id="qrOut"></div><p><b>Regu ' + esc(regu) + '</b></p><p class="m">Berganti otomatis dalam <b id="qc">60</b> detik. Biarkan layar ini terbuka, lalu minta pekerja scan.</p></div>';
+  let sisa = 0;
+  const baru = async () => {
+    const kode = kodeAcak();
+    try {
+      await db.collection('qr_aktif').doc('qr_' + reguKey(regu)).set({ code: kode, expires: Date.now() + 90000, lokasiId: lokasiId, regu: regu, mandorUid: S.prof.id });
+    } catch (e) { toast('Gagal membuat QR: ' + (e.message || e)); return; }
+    const out = $('#qrOut'); if (!out) return;
+    out.innerHTML = ''; new QRCode(out, { text: 'ABSEN|' + regu + '|' + kode, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.M });
+    sisa = 60;
+  };
+  await baru();
+  S.timers.push(setInterval(() => { sisa--; const c = $('#qc'); if (c) c.textContent = Math.max(sisa, 0); if (sisa <= 0) baru(); }, 1000));
+}
+
+/* ===== REKAP (ADMIN & MANDOR) ===== */
+async function vRekap() {
+  S.mBulan = S.mBulan || tglStr().slice(0, 7);
+  const m = main(); m.innerHTML = loading();
+  try {
+    let kq = db.collection('karyawan').where('peran', '==', 'pekerja');
+    let aq = db.collection('absensi').where('bulan', '==', S.mBulan).where('status', '==', 'disetujui');
+    if (S.prof.peran === 'mandor') { kq = kq.where('regu', '==', S.prof.regu); aq = aq.where('regu', '==', S.prof.regu); }
+    const r = await Promise.all([kq.get(), aq.get()]);
+    const rows = {};
+    r[0].forEach(d => { const k = d.data(); rows[d.id] = { nama: k.nama, divisi: k.divisi || '', regu: k.regu || '', Hadir: 0, Terlambat: 0, Izin: 0, Sakit: 0, Alpa: 0 }; });
+    r[1].forEach(d => { const a = d.data(); if (rows[a.uid] && rows[a.uid][a.statusKehadiran] !== undefined) rows[a.uid][a.statusKehadiran]++; });
+    const list = Object.keys(rows).map(k => rows[k]).sort((a, b) => a.nama.localeCompare(b.nama));
+    S.rekapRows = list;
+    m.innerHTML = '<div class="row noprint" style="margin-bottom:8px"><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,-1);vRekap()">‹</button><b>' + bulanIndo(S.mBulan) + '</b><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,1);vRekap()">›</button></div><div class="card"><h3>Rekap Kehadiran ' + bulanIndo(S.mBulan) + (S.prof.peran === 'mandor' ? ' · Regu ' + esc(S.prof.regu) : '') + '</h3><div class="scroll"><table><tr><th>Nama</th><th>Regu</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>' +
+      list.map(x => '<tr><td>' + esc(x.nama) + '</td><td>' + esc(x.regu) + '</td><td>' + x.Hadir + '</td><td>' + x.Terlambat + '</td><td>' + x.Izin + '</td><td>' + x.Sakit + '</td><td>' + x.Alpa + '</td></tr>').join('') +
+      '</table></div><p class="m">Hanya data yang sudah disetujui mandor.</p></div><div class="row2 noprint"><button class="btn btn-g" onclick="unduhCSV()">Unduh Excel (CSV)</button><button class="btn btn-line" onclick="window.print()">Cetak / PDF</button></div>';
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+function unduhCSV() {
+  const rows = [['Nama', 'Divisi', 'Regu', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa']].concat((S.rekapRows || []).map(x => [x.nama, x.divisi, x.regu, x.Hadir, x.Terlambat, x.Izin, x.Sakit, x.Alpa]));
+  const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'rekap-kehadiran-' + S.mBulan + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ===== ADMIN: DASHBOARD ===== */
+async function vDash() {
+  const m = main(); m.innerHTML = loading();
+  try {
+    const tgl = tglStr();
+    const r = await Promise.all([db.collection('karyawan').where('peran', '==', 'pekerja').get(), db.collection('absensi').where('tanggal', '==', tgl).get()]);
+    const total = r[0].size, c = { Hadir: 0, Terlambat: 0, Izin: 0, Sakit: 0, Alpa: 0 }; let tunggu = 0;
+    const dv = {};
+    r[0].forEach(d => { const v = d.data().divisi || 'Tanpa divisi'; dv[v] = dv[v] || { total: 0, hadir: 0 }; dv[v].total++; });
+    r[1].forEach(d => {
+      const a = d.data();
+      if (a.status === 'disetujui') { if (c[a.statusKehadiran] !== undefined) c[a.statusKehadiran]++; if (a.statusKehadiran === 'Hadir' || a.statusKehadiran === 'Terlambat') { const v = a.divisi || 'Tanpa divisi'; if (dv[v]) dv[v].hadir++; } }
+      else if (a.status === 'menunggu') tunggu++;
+    });
+    const hadir = c.Hadir + c.Terlambat, pct = total ? Math.round(hadir / total * 100) : 0;
+    m.innerHTML = '<div class="hero"><small>' + tglIndo(tgl) + '</small><div class="jam">' + pct + '%</div><small>' + hadir + ' dari ' + total + ' pekerja hadir (terverifikasi)</small></div><div class="grid"><div class="st"><b>' + c.Hadir + '</b><span>Hadir</span></div><div class="st"><b style="color:var(--o)">' + c.Terlambat + '</b><span>Terlambat</span></div><div class="st"><b style="color:var(--b)">' + c.Izin + '</b><span>Izin</span></div><div class="st"><b style="color:var(--p)">' + c.Sakit + '</b><span>Sakit</span></div><div class="st"><b style="color:var(--r)">' + c.Alpa + '</b><span>Alpa</span></div><div class="st"><b style="color:var(--m)">' + tunggu + '</b><span>Menunggu mandor</span></div></div>' +
+      '<div class="card"><h3>Per Divisi</h3>' + (Object.keys(dv).length ? Object.keys(dv).sort().map(k => '<div class="row" style="padding:4px 0"><span>' + esc(k) + '</span><b>' + dv[k].hadir + ' / ' + dv[k].total + '</b></div>').join('') : '<span class="m">Belum ada data karyawan.</span>') + '</div><p class="m center">Data yang masih menunggu mandor belum dihitung.</p>';
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+
+/* ===== ADMIN: KARYAWAN ===== */
+async function vKary() {
+  const m = main(); m.innerHTML = loading();
+  try {
+    const s = await db.collection('karyawan').get();
+    S.kary = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(a.nama).localeCompare(String(b.nama)));
+    m.innerHTML = '<div class="row" style="margin-bottom:8px"><h3 style="margin:0">Karyawan (' + S.kary.length + ')</h3><button class="btn btn-g sm" onclick="formKary()">+ Tambah</button></div>' +
+      S.kary.map(k => '<div class="card"><div class="row"><div><b>' + esc(k.nama) + '</b><div class="m">' + esc(k.idKaryawan || '') + ' · ' + esc(k.divisi || '-') + ' · regu ' + esc(k.regu || '-') + '</div></div><span class="badge ' + (k.peran === 'admin' ? 'b-p' : k.peran === 'mandor' ? 'b-b' : '') + '">' + esc(PERAN[k.peran] || k.peran) + '</span></div><div class="row2"><button class="btn btn-line sm" onclick="formKary(\'' + k.id + '\')">Ubah</button><button class="btn btn-line r sm" onclick="hapusKary(\'' + k.id + '\')">Hapus</button></div></div>').join('') +
+      '<p class="m">Reset PIN dilakukan lewat Firebase Console (Authentication → Users).</p>';
+  } catch (e) { m.innerHTML = errBox(e); }
+}
+function formKary(id) {
+  const k = id ? S.kary.find(x => x.id === id) : null;
+  const sel = (v, t) => '<option value="' + v + '"' + (k && k.peran === v ? ' selected' : '') + '>' + t + '</option>';
+  openModal('<h3>' + (k ? 'Ubah Karyawan' : 'Tambah Karyawan') + '</h3>' +
+    (k ? '' : '<label>ID Karyawan (huruf/angka)</label><input id="kid" autocapitalize="none" placeholder="sw001"><label>PIN (minimal 6 karakter)</label><input id="kpin" type="text" placeholder="PIN awal">') +
+    '<label>Nama</label><input id="knm" value="' + esc(k ? k.nama : '') + '"><label>Peran</label><select id="kpr">' + sel('pekerja', 'Pekerja') + sel('mandor', 'Mandor') + sel('admin', 'Admin/HRD') + '</select><label>Divisi</label><input id="kdv" value="' + esc(k ? k.divisi || '' : '') + '" placeholder="mis. Divisi 1"><label>Regu (wajib untuk pekerja & mandor)</label><input id="krg" value="' + esc(k ? k.regu || '' : '') + '" placeholder="mis. Regu A"><button class="btn btn-g" style="margin-top:12px" id="ksv" onclick="simpanKary(' + (k ? '\'' + id + '\'' : '') + ')">Simpan</button>');
+}
+async function simpanKary(id) {
+  const nama = $('#knm').value.trim(), peran = $('#kpr').value, divisi = $('#kdv').value.trim(), regu = $('#krg').value.trim();
+  if (!nama) { toast('Nama wajib diisi.'); return; }
+  if (peran !== 'admin' && !regu) { toast('Regu wajib diisi.'); return; }
+  $('#ksv').disabled = true;
+  try {
+    if (id) {
+      await db.collection('karyawan').doc(id).update({ nama: nama, peran: peran, divisi: divisi, regu: regu });
+    } else {
+      const kid = $('#kid').value.trim().toLowerCase(), pin = $('#kpin').value;
+      if (!/^[a-z0-9]+$/.test(kid)) { toast('ID hanya huruf dan angka.'); $('#ksv').disabled = false; return; }
+      if (pin.length < 6) { toast('PIN minimal 6 karakter.'); $('#ksv').disabled = false; return; }
+      if (!secondary) secondary = firebase.initializeApp(firebaseConfig, 'secondary');
+      const cred = await secondary.auth().createUserWithEmailAndPassword(kid + '@absensawit.com', pin);
+      await secondary.auth().signOut();
+      await db.collection('karyawan').doc(cred.user.uid).set({ idKaryawan: kid, nama: nama, peran: peran, divisi: divisi, regu: regu });
+    }
+    closeModal(); toast('Tersimpan.'); vKary();
+  } catch (e) {
+    $('#ksv').disabled = false;
+    toast((e.code || '').indexOf('email-already') >= 0 ? 'ID karyawan sudah dipakai.' : 'Gagal: ' + (e.message || e));
+  }
+}
+async function hapusKary(id) {
+  if (id === S.prof.id) { toast('Tidak bisa menghapus akun sendiri.'); return; }
+  if (!confirm('Hapus karyawan ini? Ia tidak bisa lagi memakai aplikasi.')) return;
+  try { await db.collection('karyawan').doc(id).delete(); toast('Dihapus.'); vKary(); } catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+
+/* ===== ADMIN: LOKASI ===== */
+async function vLok() {
+  const m = main();
+  try { await loadRef(); } catch (e) { m.innerHTML = errBox(e); return; }
+  m.innerHTML = '<div class="row" style="margin-bottom:8px"><h3 style="margin:0">Lokasi Kerja (' + S.lokasi.length + ')</h3><button class="btn btn-g sm" onclick="formLok()">+ Tambah</button></div>' +
+    S.lokasi.map(l => '<div class="card"><div class="row"><div><b>' + esc(l.nama) + '</b><div class="m">' + Number(l.lat).toFixed(5) + ', ' + Number(l.lng).toFixed(5) + ' · radius ' + l.radius + ' m</div></div><button class="btn btn-line r sm" onclick="hapusLok(\'' + l.id + '\')">Hapus</button></div></div>').join('') +
+    (S.lokasi.length ? '' : '<div class="card m center">Belum ada lokasi. Tambahkan titik kebun/kantor.</div>');
+}
+function formLok() {
+  openModal('<h3>Tambah Lokasi</h3><label>Nama lokasi</label><input id="ln" placeholder="mis. Divisi 1 Blok A"><button class="btn btn-line" style="margin-top:10px" onclick="pakaiLokasiSaya()">Pakai lokasi saya sekarang</button><div class="row2"><div><label>Latitude</label><input id="lla" inputmode="decimal"></div><div><label>Longitude</label><input id="llo" inputmode="decimal"></div></div><label>Radius (meter)</label><input id="lr" inputmode="numeric" value="200"><button class="btn btn-g" style="margin-top:12px" onclick="simpanLok()">Simpan</button><p class="m">Berdirilah di titik kerja saat memakai tombol lokasi untuk hasil terbaik.</p>');
+}
+async function pakaiLokasiSaya() {
+  toast('Mencari lokasi…');
+  try { const p = await getPos(); $('#lla').value = p.coords.latitude.toFixed(6); $('#llo').value = p.coords.longitude.toFixed(6); toast('Lokasi terisi (akurasi ±' + Math.round(p.coords.accuracy) + ' m).'); }
+  catch (e) { toast('Lokasi gagal: ' + (e.message || 'izinkan akses lokasi')); }
+}
+async function simpanLok() {
+  const nama = $('#ln').value.trim(), lat = parseFloat($('#lla').value), lng = parseFloat($('#llo').value), radius = parseInt($('#lr').value, 10);
+  if (!nama || isNaN(lat) || isNaN(lng) || !(radius > 0)) { toast('Lengkapi nama, koordinat, dan radius.'); return; }
+  try { await db.collection('lokasi').add({ nama: nama, lat: lat, lng: lng, radius: radius }); closeModal(); toast('Lokasi tersimpan.'); vLok(); }
+  catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+async function hapusLok(id) {
+  if (!confirm('Hapus lokasi ini?')) return;
+  try { await db.collection('lokasi').doc(id).delete(); toast('Dihapus.'); vLok(); } catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+
+/* ===== ADMIN: PENGATURAN ===== */
+function vSet() {
+  main().innerHTML = '<div class="card"><h3>Pengaturan</h3><label style="margin-top:0">Jam masuk (lewat dari jam ini dianggap terlambat)</label><input type="time" id="sj" value="' + esc(S.settings.jamMasuk || '07:00') + '"><button class="btn btn-g" style="margin-top:12px" onclick="simpanSet()">Simpan</button></div><div class="card m">Alur: pekerja absen (GPS + QR + selfie) → mandor memverifikasi → data masuk rekap admin. Perubahan status oleh mandor wajib disertai catatan.</div>';
+}
+async function simpanSet() {
+  const j = $('#sj').value; if (!j) return;
+  try { await db.collection('pengaturan').doc('umum').set({ jamMasuk: j }, { merge: true }); S.settings.jamMasuk = j; toast('Tersimpan.'); }
+  catch (e) { toast('Gagal: ' + (e.message || e)); }
+}
+
+/* ===== PETA VIEW ===== */
+const V = { beranda: vBeranda, riwayat: vRiwayat, izin: vIzin, verif: vVerif, qr: vQR, rekap: vRekap, dash: vDash, kary: vKary, lok: vLok, set: vSet };
+</script>
+</body>
+</html>

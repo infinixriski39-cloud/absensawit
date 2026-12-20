@@ -225,7 +225,8 @@ auth.onAuthStateChanged(async u => {
   if (!u) { renderLogin(); return; }
   $('#app').innerHTML = loading();
   try {
-    const d = await db.collection('karyawan').doc(u.uid).get();
+    S.kid = String(u.email || '').split('@')[0].toLowerCase();
+    const d = await db.collection('karyawan').doc(S.kid).get();
     if (!d.exists) { renderNoProfile(); return; }
     S.prof = Object.assign({ id: d.id }, d.data());
     await loadRef();
@@ -255,7 +256,7 @@ async function doLogin() {
   }
 }
 function renderNoProfile() {
-  $('#app').innerHTML = '<div style="padding:16px"><div class="card"><h3>Akun belum terdaftar</h3><p>Akun Anda belum terdaftar sebagai karyawan. Berikan kode di bawah ini kepada admin.</p><input readonly value="' + esc(S.user.uid) + '" onclick="this.select()"><button class="btn btn-line" style="margin-top:10px" onclick="keluar()">Keluar</button></div></div>';
+  $('#app').innerHTML = '<div style="padding:16px"><div class="card"><h3>Akun belum terdaftar</h3><p>Akun <b>' + esc(S.user.email) + '</b> belum punya data karyawan.</p><p class="m">Admin perlu membuat dokumen di koleksi <b>karyawan</b> dengan ID dokumen: <b>' + esc(S.kid) + '</b></p><button class="btn btn-g" onclick="location.reload()">Periksa lagi</button><button class="btn btn-line" style="margin-top:10px" onclick="keluar()">Keluar</button></div></div>';
 }
 
 /* ===== KERANGKA APLIKASI ===== */
@@ -622,7 +623,7 @@ async function simpanKary(id) {
       if (!secondary) secondary = firebase.initializeApp(firebaseConfig, 'secondary');
       const cred = await secondary.auth().createUserWithEmailAndPassword(kid + '@absensawit.com', pin);
       await secondary.auth().signOut();
-      await db.collection('karyawan').doc(cred.user.uid).set({ idKaryawan: kid, nama: nama, peran: peran, divisi: divisi, regu: regu });
+      await db.collection('karyawan').doc(kid).set({ idKaryawan: kid, nama: nama, peran: peran, divisi: divisi, regu: regu });
     }
     closeModal(); toast('Tersimpan.'); vKary();
   } catch (e) {

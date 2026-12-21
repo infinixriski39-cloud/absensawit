@@ -125,6 +125,14 @@ function tglIndo(str) { const p = str.split('-').map(Number); const dt = new Dat
 function bulanIndo(b) { const p = b.split('-').map(Number); return BULAN[p[1] - 1] + ' ' + p[0]; }
 function geserBulan(b, n) { const p = b.split('-').map(Number); const d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
 const reguKey = r => String(r || '').replace(/[^A-Za-z0-9]/g, '_');
+const hmMenit = t => { const p = String(t || '0:0').split(':').map(Number); return (p[0] || 0) * 60 + (p[1] || 0); };
+const fmtDurasi = m => { m = Math.round(m); const j = Math.floor(m / 60), n = m % 60; return (j ? j + ' jam' : '') + (j && n ? ' ' : '') + ((n || !j) ? n + ' menit' : ''); };
+const fmtMS = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+function infoPulang(pl) {
+  if (pl.lemburMenit) return '<span class="badge b-p">Lembur ' + fmtDurasi(pl.lemburMenit) + '</span>';
+  if (pl.pulangCepat) return '<span class="badge b-o">Pulang lebih awal</span>';
+  return '<span class="badge">Pulang tepat waktu</span>';
+}
 const main = () => $('#main');
 const loading = () => '<div class="center m pad">Memuat…</div>';
 function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
@@ -149,7 +157,8 @@ const IC = {
 const ico = (n, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>';
 
 /* ===== STATE ===== */
-const S = { user: null, prof: null, tab: null, settings: { jamMasuk: '07:00' }, lokasi: [], timers: [], stream: null, scanner: null, rBulan: null, vTgl: null, mBulan: null, kary: [] };
+const DEF_SET = { jamMasuk: '07:00', jamPulang: '15:00', jamLembur: '16:00', qrMenit: 5 };
+const S = { user: null, prof: null, tab: null, settings: Object.assign({}, DEF_SET), lokasi: [], timers: [], stream: null, scanner: null, rBulan: null, vTgl: null, mBulan: null, kary: [] };
 const PERAN = { pekerja: 'Pekerja', mandor: 'Mandor', admin: 'Admin/HRD' };
 const NAV = {
   pekerja: [['beranda', 'Beranda', 'home'], ['riwayat', 'Riwayat', 'hist'], ['izin', 'Izin/Sakit', 'file']],
@@ -233,8 +242,11 @@ auth.onAuthStateChanged(async u => {
     renderApp();
   } catch (e) { $('#app').innerHTML = '<div style="padding:16px">' + errBox(e) + '<button class="btn btn-line" onclick="keluar()">Keluar</button></div>'; }
 });
+async function muatSet() {
+  try { const s = await db.collection('pengaturan').doc('umum').get(); S.settings = Object.assign({}, DEF_SET, s.exists ? s.data() : {}); } catch (e) {}
+}
 async function loadRef() {
-  try { const s = await db.collection('pengaturan').doc('umum').get(); if (s.exists) S.settings = Object.assign({ jamMasuk: '07:00' }, s.data()); } catch (e) {}
+  await muatSet();
   const l = await db.collection('lokasi').get();
   S.lokasi = l.docs.map(x => Object.assign({ id: x.id }, x.data()));
 }
@@ -286,6 +298,7 @@ async function vBeranda() {
   try {
     if (!S.prof.regu) { m.innerHTML = '<div class="card err">Regu Anda belum diatur. Hubungi admin.</div>'; return; }
     const tgl = tglStr();
+    await muatSet();
     const s = await db.collection('absensi').doc(S.prof.id + '_' + tgl).get();
     const a = s.exists ? s.data() : null;
     let btn = '';
@@ -299,10 +312,11 @@ async function vBeranda() {
       else {
         info += '<div class="row2"><div><div class="m">Masuk</div><b>' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + '</b></div><div><div class="m">Pulang</div><b>' + (a.pulang ? jamStr(a.pulang.waktu) : '-') + '</b></div></div>';
         if (a.masuk) info += '<p class="m">' + esc(a.masuk.lokasiNama) + ' · ' + a.masuk.jarak + ' m dari titik</p>';
+        if (a.pulang) info += '<p>' + infoPulang(a.pulang) + '</p>';
       }
       if (a.status === 'ditolak') info += '<p style="color:var(--r)">Alasan ditolak: ' + esc(a.alasanTolak || '-') + '. Hubungi mandor Anda.</p>';
     }
-    m.innerHTML = '<div class="hero"><small>' + esc(S.prof.nama) + '</small><div class="jam" id="jam"></div><small id="tgl"></small></div><div class="card"><h3>Status Hari Ini</h3>' + info + btn + '</div><div class="card m">Jam masuk: ' + esc(S.settings.jamMasuk) + '. Absen butuh 3 verifikasi: lokasi GPS, scan QR dari mandor, dan foto selfie. Data baru dihitung setelah disetujui mandor.</div>';
+    m.innerHTML = '<div class="hero"><small>' + esc(S.prof.nama) + '</small><div class="jam" id="jam"></div><small id="tgl"></small></div><div class="card"><h3>Status Hari Ini</h3>' + info + btn + '</div><div class="card m">Jam masuk: ' + esc(S.settings.jamMasuk) + ', jam pulang: ' + esc(S.settings.jamPulang) + ', lembur dihitung mulai ' + esc(S.settings.jamLembur) + '. Absen butuh 3 verifikasi: lokasi GPS, scan QR dari mandor, dan foto selfie. Data baru dihitung setelah disetujui mandor.</div>';
     const tick = () => { const d = new Date(); const j = $('#jam'); if (!j) return; j.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); $('#tgl').textContent = tglIndo(tglStr(d)); };
     tick(); S.timers.push(setInterval(tick, 1000));
   } catch (e) { m.innerHTML = errBox(e); }
@@ -407,6 +421,10 @@ async function simpanAbsen(c) {
     const d = new Date(now); rec.terlambat = (d.getHours() * 60 + d.getMinutes()) > (hm[0] * 60 + (hm[1] || 0));
     await ref.set({ uid: p.id, nama: p.nama, regu: p.regu, divisi: p.divisi || '', tanggal: tgl, bulan: tgl.slice(0, 7), tipe: 'hadir', masuk: rec, status: 'menunggu', statusKehadiran: rec.terlambat ? 'Terlambat' : 'Hadir', dibuat: firebase.firestore.FieldValue.serverTimestamp() });
   } else {
+    const dp = new Date(now), mnt = dp.getHours() * 60 + dp.getMinutes();
+    const mp = hmMenit(S.settings.jamPulang), ml = Math.max(hmMenit(S.settings.jamLembur), mp);
+    rec.pulangCepat = mnt < mp;
+    rec.lemburMenit = Math.max(0, mnt - ml);
     await ref.update({ pulang: rec });
   }
 }
@@ -428,7 +446,7 @@ async function vRiwayat() {
     s.forEach(d => { const a = d.data(); map[a.tanggal] = a; list.push(a); });
     list.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
     m.innerHTML = '<div class="row" style="margin-bottom:8px"><button class="btn btn-line sm" onclick="S.rBulan=geserBulan(S.rBulan,-1);vRiwayat()">‹</button><b>' + bulanIndo(S.rBulan) + '</b><button class="btn btn-line sm" onclick="S.rBulan=geserBulan(S.rBulan,1);vRiwayat()">›</button></div><div class="card">' + kalender(S.rBulan, map) + '</div>' +
-      (list.length ? list.map(a => '<div class="card"><div class="row"><b>' + tglIndo(a.tanggal) + '</b>' + badgeHadir(a.statusKehadiran) + '</div><div class="row" style="margin-top:4px"><span class="m">' + (a.tipe === 'hadir' ? 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) : '-') : esc(a.alasan || '')) + '</span>' + badgeVerif(a.status) + '</div>' + (a.status === 'ditolak' ? '<div style="color:var(--r);margin-top:4px">Ditolak: ' + esc(a.alasanTolak || '-') + '</div>' : '') + '</div>').join('') : '<div class="card m center">Belum ada data bulan ini.</div>');
+      (list.length ? list.map(a => '<div class="card"><div class="row"><b>' + tglIndo(a.tanggal) + '</b>' + badgeHadir(a.statusKehadiran) + '</div><div class="row" style="margin-top:4px"><span class="m">' + (a.tipe === 'hadir' ? 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) + (a.pulang.lemburMenit ? ' · Lembur ' + fmtDurasi(a.pulang.lemburMenit) : '') : '-') : esc(a.alasan || '')) + '</span>' + badgeVerif(a.status) + '</div>' + (a.status === 'ditolak' ? '<div style="color:var(--r);margin-top:4px">Ditolak: ' + esc(a.alasanTolak || '-') + '</div>' : '') + '</div>').join('') : '<div class="card m center">Belum ada data bulan ini.</div>');
   } catch (e) { m.innerHTML = errBox(e); }
 }
 
@@ -476,7 +494,7 @@ async function vVerif() {
       if (a) {
         h += '<div class="row" style="margin-top:8px;align-items:flex-start"><div class="m">';
         if (a.tipe === 'hadir') {
-          h += 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) : '-') + '<br>' + esc(a.masuk ? a.masuk.lokasiNama : '') + ' · ' + (a.masuk ? a.masuk.jarak : '-') + ' m';
+          h += 'Masuk ' + (a.masuk ? jamStr(a.masuk.waktu) : '-') + ' · Pulang ' + (a.pulang ? jamStr(a.pulang.waktu) + (a.pulang.lemburMenit ? ' (lembur ' + fmtDurasi(a.pulang.lemburMenit) + ')' : (a.pulang.pulangCepat ? ' (lebih awal)' : '')) : '-') + '<br>' + esc(a.masuk ? a.masuk.lokasiNama : '') + ' · ' + (a.masuk ? a.masuk.jarak : '-') + ' m';
         } else h += esc(a.alasan || '') + (a.tipe === 'manual' ? ' (manual)' : '');
         h += '</div><div style="display:flex;gap:6px">';
         if (a.masuk && a.masuk.foto) h += '<img class="th" src="' + esc(a.masuk.foto) + '" onclick="lihatFoto(this.src)">';
@@ -528,21 +546,26 @@ function vQR() {
 }
 async function mulaiQR() {
   const lokasiId = $('#ql').value; $('#qs').disabled = true;
+  await muatSet();
+  const menit = Math.max(1, Number(S.settings.qrMenit) || 5), total = menit * 60;
   const regu = S.prof.regu;
   const area = $('#qarea');
-  area.innerHTML = '<div class="card center"><div id="qrOut"></div><p><b>Regu ' + esc(regu) + '</b></p><p class="m">Berganti otomatis dalam <b id="qc">60</b> detik. Biarkan layar ini terbuka, lalu minta pekerja scan.</p></div>';
-  let sisa = 0;
+  area.innerHTML = '<div class="card center"><div id="qrOut"></div><p><b>Regu ' + esc(regu) + '</b></p><p class="m">QR berlaku ' + menit + ' menit dan berganti otomatis dalam <b id="qc">' + fmtMS(total) + '</b>. Biarkan layar ini terbuka, lalu minta pekerja scan.</p></div>';
+  let sisa = 0, sibuk = false;
   const baru = async () => {
-    const kode = kodeAcak();
+    if (sibuk) return; sibuk = true;
     try {
-      await db.collection('qr_aktif').doc('qr_' + reguKey(regu)).set({ code: kode, expires: Date.now() + 90000, lokasiId: lokasiId, regu: regu, mandorUid: S.prof.id });
-    } catch (e) { toast('Gagal membuat QR: ' + (e.message || e)); return; }
-    const out = $('#qrOut'); if (!out) return;
-    out.innerHTML = ''; new QRCode(out, { text: 'ABSEN|' + regu + '|' + kode, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.M });
-    sisa = 60;
+      const kode = kodeAcak();
+      try {
+        await db.collection('qr_aktif').doc('qr_' + reguKey(regu)).set({ code: kode, expires: Date.now() + total * 1000 + 30000, lokasiId: lokasiId, regu: regu, mandorUid: S.prof.id });
+      } catch (e) { toast('Gagal membuat QR: ' + (e.message || e)); sisa = 5; return; }
+      const out = $('#qrOut'); if (!out) return;
+      out.innerHTML = ''; new QRCode(out, { text: 'ABSEN|' + regu + '|' + kode, width: 230, height: 230, correctLevel: QRCode.CorrectLevel.M });
+      sisa = total;
+    } finally { sibuk = false; }
   };
   await baru();
-  S.timers.push(setInterval(() => { sisa--; const c = $('#qc'); if (c) c.textContent = Math.max(sisa, 0); if (sisa <= 0) baru(); }, 1000));
+  S.timers.push(setInterval(() => { sisa--; const c = $('#qc'); if (c) c.textContent = fmtMS(Math.max(sisa, 0)); if (sisa <= 0) baru(); }, 1000));
 }
 
 /* ===== REKAP (ADMIN & MANDOR) ===== */
@@ -555,17 +578,17 @@ async function vRekap() {
     if (S.prof.peran === 'mandor') { kq = kq.where('regu', '==', S.prof.regu); aq = aq.where('regu', '==', S.prof.regu); }
     const r = await Promise.all([kq.get(), aq.get()]);
     const rows = {};
-    r[0].forEach(d => { const k = d.data(); rows[d.id] = { nama: k.nama, divisi: k.divisi || '', regu: k.regu || '', Hadir: 0, Terlambat: 0, Izin: 0, Sakit: 0, Alpa: 0 }; });
-    r[1].forEach(d => { const a = d.data(); if (rows[a.uid] && rows[a.uid][a.statusKehadiran] !== undefined) rows[a.uid][a.statusKehadiran]++; });
+    r[0].forEach(d => { const k = d.data(); rows[d.id] = { nama: k.nama, divisi: k.divisi || '', regu: k.regu || '', Hadir: 0, Terlambat: 0, Izin: 0, Sakit: 0, Alpa: 0, Lembur: 0 }; });
+    r[1].forEach(d => { const a = d.data(); if (rows[a.uid]) { if (rows[a.uid][a.statusKehadiran] !== undefined) rows[a.uid][a.statusKehadiran]++; if (a.pulang && a.pulang.lemburMenit) rows[a.uid].Lembur += a.pulang.lemburMenit; } });
     const list = Object.keys(rows).map(k => rows[k]).sort((a, b) => a.nama.localeCompare(b.nama));
     S.rekapRows = list;
-    m.innerHTML = '<div class="row noprint" style="margin-bottom:8px"><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,-1);vRekap()">‹</button><b>' + bulanIndo(S.mBulan) + '</b><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,1);vRekap()">›</button></div><div class="card"><h3>Rekap Kehadiran ' + bulanIndo(S.mBulan) + (S.prof.peran === 'mandor' ? ' · Regu ' + esc(S.prof.regu) : '') + '</h3><div class="scroll"><table><tr><th>Nama</th><th>Regu</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Alpa</th></tr>' +
-      list.map(x => '<tr><td>' + esc(x.nama) + '</td><td>' + esc(x.regu) + '</td><td>' + x.Hadir + '</td><td>' + x.Terlambat + '</td><td>' + x.Izin + '</td><td>' + x.Sakit + '</td><td>' + x.Alpa + '</td></tr>').join('') +
+    m.innerHTML = '<div class="row noprint" style="margin-bottom:8px"><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,-1);vRekap()">‹</button><b>' + bulanIndo(S.mBulan) + '</b><button class="btn btn-line sm" onclick="S.mBulan=geserBulan(S.mBulan,1);vRekap()">›</button></div><div class="card"><h3>Rekap Kehadiran ' + bulanIndo(S.mBulan) + (S.prof.peran === 'mandor' ? ' · Regu ' + esc(S.prof.regu) : '') + '</h3><div class="scroll"><table><tr><th>Nama</th><th>Regu</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Lembur (jam)</th></tr>' +
+      list.map(x => '<tr><td>' + esc(x.nama) + '</td><td>' + esc(x.regu) + '</td><td>' + x.Hadir + '</td><td>' + x.Terlambat + '</td><td>' + x.Izin + '</td><td>' + x.Sakit + '</td><td>' + x.Alpa + '</td><td>' + (x.Lembur / 60).toFixed(1) + '</td></tr>').join('') +
       '</table></div><p class="m">Hanya data yang sudah disetujui mandor.</p></div><div class="row2 noprint"><button class="btn btn-g" onclick="unduhCSV()">Unduh Excel (CSV)</button><button class="btn btn-line" onclick="window.print()">Cetak / PDF</button></div>';
   } catch (e) { m.innerHTML = errBox(e); }
 }
 function unduhCSV() {
-  const rows = [['Nama', 'Divisi', 'Regu', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa']].concat((S.rekapRows || []).map(x => [x.nama, x.divisi, x.regu, x.Hadir, x.Terlambat, x.Izin, x.Sakit, x.Alpa]));
+  const rows = [['Nama', 'Divisi', 'Regu', 'Hadir', 'Terlambat', 'Izin', 'Sakit', 'Alpa', 'Lembur (jam)']].concat((S.rekapRows || []).map(x => [x.nama, x.divisi, x.regu, x.Hadir, x.Terlambat, x.Izin, x.Sakit, x.Alpa, (x.Lembur / 60).toFixed(1)]));
   const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'rekap-kehadiran-' + S.mBulan + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -665,13 +688,21 @@ async function hapusLok(id) {
 }
 
 /* ===== ADMIN: PENGATURAN ===== */
-function vSet() {
-  main().innerHTML = '<div class="card"><h3>Pengaturan</h3><label style="margin-top:0">Jam masuk (lewat dari jam ini dianggap terlambat)</label><input type="time" id="sj" value="' + esc(S.settings.jamMasuk || '07:00') + '"><button class="btn btn-g" style="margin-top:12px" onclick="simpanSet()">Simpan</button></div><div class="card m">Alur: pekerja absen (GPS + QR + selfie) → mandor memverifikasi → data masuk rekap admin. Perubahan status oleh mandor wajib disertai catatan.</div>';
+async function vSet() {
+  await muatSet();
+  const T = S.settings;
+  main().innerHTML = '<div class="card"><h3>Jam Kerja &amp; QR</h3><label style="margin-top:0">Jam masuk (lewat dari jam ini dianggap terlambat)</label><input type="time" id="sj" value="' + esc(T.jamMasuk) + '"><label>Jam pulang</label><input type="time" id="sp" value="' + esc(T.jamPulang) + '"><label>Lembur dihitung mulai jam</label><input type="time" id="sl" value="' + esc(T.jamLembur) + '"><label>Durasi QR (menit)</label><input type="number" id="sq" min="1" max="30" value="' + esc(T.qrMenit) + '"><button class="btn btn-g" style="margin-top:12px" onclick="simpanSet()">Simpan</button></div><div class="card m">Lembur dihitung dari jam mulai lembur sampai pekerja absen pulang. Absen pulang sebelum jam pulang ditandai "pulang lebih awal". Alur: pekerja absen (GPS + QR + selfie) lalu mandor memverifikasi, dan data masuk rekap admin.</div>';
 }
 async function simpanSet() {
-  const j = $('#sj').value; if (!j) return;
-  try { await db.collection('pengaturan').doc('umum').set({ jamMasuk: j }, { merge: true }); S.settings.jamMasuk = j; toast('Tersimpan.'); }
-  catch (e) { toast('Gagal: ' + (e.message || e)); }
+  const j = $('#sj').value, p = $('#sp').value, l = $('#sl').value, q = parseInt($('#sq').value, 10);
+  if (!j || !p || !l) { toast('Isi semua jam.'); return; }
+  if (!(q >= 1 && q <= 30)) { toast('Durasi QR harus 1 sampai 30 menit.'); return; }
+  if (hmMenit(p) <= hmMenit(j)) { toast('Jam pulang harus setelah jam masuk.'); return; }
+  if (hmMenit(l) < hmMenit(p)) { toast('Lembur harus mulai pada atau setelah jam pulang.'); return; }
+  try {
+    await db.collection('pengaturan').doc('umum').set({ jamMasuk: j, jamPulang: p, jamLembur: l, qrMenit: q }, { merge: true });
+    Object.assign(S.settings, { jamMasuk: j, jamPulang: p, jamLembur: l, qrMenit: q }); toast('Tersimpan.');
+  } catch (e) { toast('Gagal: ' + (e.message || e)); }
 }
 
 /* ===== PETA VIEW ===== */
